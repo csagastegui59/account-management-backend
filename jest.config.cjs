@@ -1,0 +1,20 @@
+module.exports = {
+  verbose: true,
+  modulePaths: ['<rootDir>'],
+  moduleFileExtensions: ['js', 'json', 'ts'],
+  transform: { '^.+\\.ts$': ['ts-jest', { useESM: true, diagnostics: { ignoreCodes: [151002] } }] },
+  extensionsToTreatAsEsm: ['.ts'],
+  testEnvironment: 'node',
+  moduleNameMapper: {
+    '^(\\.{1,2}/.*)\\.js$': '$1',
+    '^@domain/(.*)\\.js$': '<rootDir>/src/domain/$1',
+    '^@domain/(.*)$': '<rootDir>/src/domain/$1',
+    '^@application/(.*)\\.js$': '<rootDir>/src/application/$1',
+    '^@application/(.*)$': '<rootDir>/src/application/$1',
+    '^@infrastructure/(.*)\\.js$': '<rootDir>/src/infrastructure/$1',
+    '^@infrastructure/(.*)$': '<rootDir>/src/infrastructure/$1',
+  },
+  testRegex: '.*/unit/.*\\.test\\.ts$',
+  rootDir: './',
+  testPathIgnorePatterns: ['/node_modules/', '/dist/'],
+};
