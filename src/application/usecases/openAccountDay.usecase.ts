@@ -7,7 +7,7 @@ export interface OpenAccountDayDependencies {
   accountDayRepository: AccountDayRepository;
 }
 
-/** Opens the day of an account with its opening balance. It reads and asks the domain; it decides nothing. */
+/** Opens the day of an account with its opening balance. It reads, asks the domain and saves; it decides nothing. */
 export class OpenAccountDay {
   constructor(private readonly _dependencies: OpenAccountDayDependencies) {}
 
@@ -27,10 +27,12 @@ export class OpenAccountDay {
       ]);
     }
 
-    AccountDay.open({
+    const day = AccountDay.open({
       accountNumber: command.accountNumber,
       date: command.date,
       openingBalance: Money.of(command.openingBalanceInCents, command.currency),
     });
+
+    await accountDayRepository.save(day);
   }
 }

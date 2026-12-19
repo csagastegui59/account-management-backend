@@ -7,7 +7,7 @@ export interface AddMovementDependencies {
   accountDayRepository: AccountDayRepository;
 }
 
-/** Adds a movement to the day of an account. It reads and asks the domain; it decides nothing. */
+/** Adds a movement to the day of an account. It reads, asks the domain and saves; it decides nothing. */
 export class AddMovement {
   constructor(private readonly _dependencies: AddMovementDependencies) {}
 
@@ -36,5 +36,7 @@ export class AddMovement {
         command.description,
       ),
     );
+
+    await accountDayRepository.save(day);
   }
 }
