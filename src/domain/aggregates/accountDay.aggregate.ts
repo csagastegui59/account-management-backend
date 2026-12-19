@@ -79,4 +79,31 @@ export class AccountDay {
     }
     this._movements.push(movement);
   }
+
+  /**
+   * Closes the day when the closing balance the bank reports is the one the day calculated. When it is not, the day
+   * stays as it was and the error says how much the difference is.
+   * @throws AccountDayError with DAY_CLOSED, CURRENCY_MISMATCH or CLOSING_BALANCE_MISMATCH.
+   */
+  close(bankClosingBalance: Money): void {
+    if (this._status === 'CLOSED') {
+      throw new AccountDayError('DAY_CLOSED', [
+        `El día ${this.date} de la cuenta ${this.accountNumber}.`,
+      ]);
+    }
+    const calculated = this.calculatedClosing;
+    const difference = calculated.minus(bankClosingBalance);
+    if (!difference.isZero()) {
+      const unit = `(en centavos de ${calculated.currency})`;
+      const outcome =
+        difference.cents > 0
+          ? `Al banco le faltan ${difference.cents} ${unit}.`
+          : `Al banco le sobran ${-difference.cents} ${unit}.`;
+      throw new AccountDayError('CLOSING_BALANCE_MISMATCH', [
+        `El saldo calculado es ${calculated.cents} y el banco informa ${bankClosingBalance.cents} ${unit}.`,
+        outcome,
+      ]);
+    }
+    this._status = 'CLOSED';
+  }
 }
